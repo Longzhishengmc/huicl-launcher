@@ -63,6 +63,14 @@ namespace MCLauncher
         private List<Control> slideControls;
         private int slideOffset = 0;
         private bool hwChecked = false;
+        private GlassButton btnNavUpdate;
+        private readonly List<Control> pageUpdate = new List<Control>();
+        private Label lblUpdCur;
+        private Label lblUpdInfo;
+        private GlassButton btnCheckUpdate;
+        private GlassButton btnOpenRepo;
+        private GlassButton btnDownloadUpdate;
+        private UpdateInfo lastUpdate;
         private string jvmArgsText = "";
         private string reswText = "";
         private string reshText = "";
@@ -241,27 +249,31 @@ namespace MCLauncher
             btnLaunch.Click += BtnLaunch_Click;
             Controls.Add(btnLaunch);
 
-            btnNavVersion = MakeButton("版本", 24, 288, 162, 34);
+            btnNavVersion = MakeButton("版本", 24, 282, 162, 32);
             btnNavVersion.Click += delegate { ShowPage(0); };
             Controls.Add(btnNavVersion);
-            btnNavSettings = MakeButton("设置", 24, 328, 162, 34);
+            btnNavSettings = MakeButton("设置", 24, 318, 162, 32);
             btnNavSettings.Click += delegate { ShowPage(1); };
             Controls.Add(btnNavSettings);
-            btnNavLog = MakeButton("日志", 24, 368, 162, 34);
+            btnNavLog = MakeButton("日志", 24, 354, 162, 32);
             btnNavLog.Click += delegate { ShowPage(2); };
             Controls.Add(btnNavLog);
 
-            btnNavSkin = MakeButton("皮肤", 24, 408, 162, 34);
+            btnNavSkin = MakeButton("皮肤", 24, 390, 162, 32);
             btnNavSkin.Click += delegate { ShowPage(3); };
             Controls.Add(btnNavSkin);
 
-            btnNavMod = MakeButton("MOD", 24, 448, 162, 34);
+            btnNavMod = MakeButton("MOD", 24, 426, 162, 32);
             btnNavMod.Click += delegate { ShowPage(4); };
             Controls.Add(btnNavMod);
 
-            btnNavSaves = MakeButton("存档", 24, 488, 162, 34);
+            btnNavSaves = MakeButton("存档", 24, 462, 162, 32);
             btnNavSaves.Click += delegate { ShowPage(6); };
             Controls.Add(btnNavSaves);
+
+            btnNavUpdate = MakeButton("更新", 24, 498, 162, 32);
+            btnNavUpdate.Click += delegate { ShowPage(7); };
+            Controls.Add(btnNavUpdate);
 
             lblDir = MakeLabel("", 24, 544, 162, 40, 8.5f, FontStyle.Regular, MutedColor);
             lblDir.AutoEllipsis = true;
@@ -569,6 +581,28 @@ namespace MCLauncher
             lblSavesInfo = MakeLabel("", 234, 468, 640, 22, 9f, FontStyle.Regular, MutedColor);
             lblSavesInfo.AutoEllipsis = true;
             AddPage(lblSavesInfo, pageSaves);
+            // ================= 更新页（更新渠道：GitHub） =================
+            AddPage(MakeLabel("更新", 232, 24, 400, 34, 15f, FontStyle.Bold, TextColor), pageUpdate);
+            AddPage(MakeLabel("更新渠道：GitHub（Longzhishengmc/huicl-launcher）", 234, 62, 646, 20, 9f, FontStyle.Regular, MutedColor), pageUpdate);
+            lblUpdCur = MakeLabel("当前版本：v" + Updater.CurrentVersion, 234, 92, 400, 22, 9.5f, FontStyle.Regular, TextColor);
+            AddPage(lblUpdCur, pageUpdate);
+
+            btnCheckUpdate = MakeButton("检查更新", 234, 124, 160, 34);
+            btnCheckUpdate.Click += BtnCheckUpdate_Click;
+            AddPage(btnCheckUpdate, pageUpdate);
+            btnOpenRepo = MakeButton("打开 GitHub 页面", 406, 124, 180, 34);
+            btnOpenRepo.Click += BtnOpenRepo_Click;
+            AddPage(btnOpenRepo, pageUpdate);
+
+            lblUpdInfo = MakeLabel("点「检查更新」看看 GitHub 上有没有新版本。", 234, 176, 646, 220, 9.5f, FontStyle.Regular, TextColor);
+            lblUpdInfo.AutoEllipsis = true;
+            AddPage(lblUpdInfo, pageUpdate);
+
+            btnDownloadUpdate = MakeButton("下载并更新", 234, 410, 200, 36);
+            btnDownloadUpdate.Accent = true;
+            btnDownloadUpdate.Enabled = false;
+            btnDownloadUpdate.Click += BtnDownloadUpdate_Click;
+            AddPage(btnDownloadUpdate, pageUpdate);
             // ================= 底部进度（所有页共用） =================
             bar = new ProgressBar();
             bar.SetBounds(S(232), S(512), S(648), S(12));
@@ -594,6 +628,7 @@ namespace MCLauncher
             foreach (Control c in pageSkin) c.Visible = (page == 3);
             foreach (Control c in pageMod) c.Visible = (page == 4);
             foreach (Control c in pageSaves) c.Visible = (page == 6);
+            foreach (Control c in pageUpdate) c.Visible = (page == 7);
             if (page != 4)
             {
                 // 离开 MOD 页时，把两个子页面的控件也藏起来（它们不在 pageMod 里）
@@ -607,12 +642,14 @@ namespace MCLauncher
             btnNavSkin.Selected = (page == 3);
             btnNavMod.Selected = (page == 4);
             btnNavSaves.Selected = (page == 6);
+            btnNavUpdate.Selected = (page == 7);
             btnNavVersion.Invalidate();
             btnNavSettings.Invalidate();
             btnNavLog.Invalidate();
             btnNavSkin.Invalidate();
             btnNavMod.Invalidate();
             btnNavSaves.Invalidate();
+            btnNavUpdate.Invalidate();
 
             Invalidate(true);
 
@@ -638,6 +675,7 @@ namespace MCLauncher
                 case 3: list = pageSkin; break;
                 case 4: list = pageMod; break;
                 case 6: list = pageSaves; break;
+                case 7: list = pageUpdate; break;
             }
             if (list == null) { slideControls = null; return; }
             var all = new List<Control>(list);
@@ -1483,6 +1521,7 @@ namespace MCLauncher
             try { Translator.Init(gameDir); } catch { }
 
             LoadVersionsAsync();
+            CheckUpdateSilentlyAsync();
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)
@@ -1773,6 +1812,97 @@ namespace MCLauncher
             txtResH.Text = reshText;
             chkMirror.Checked = mirror;
             Engine.UseMirror = mirror;
+        }
+
+        // ---------- 更新（GitHub 渠道） ----------
+
+        private async void BtnCheckUpdate_Click(object sender, EventArgs e)
+        {
+            btnCheckUpdate.Enabled = false;
+            lblUpdInfo.Text = "正在检查 GitHub 上的更新…";
+            try
+            {
+                UpdateInfo info = await Updater.CheckAsync();
+                lastUpdate = info;
+                string text = info.Message;
+                if (!string.IsNullOrEmpty(info.Notes)) text += "\r\n\r\n" + info.Notes;
+                lblUpdInfo.Text = text;
+                btnDownloadUpdate.Enabled = info.HasUpdate && !string.IsNullOrEmpty(info.DownloadUrl);
+            }
+            catch (Exception ex)
+            {
+                lblUpdInfo.Text = "检查更新失败：" + ex.Message;
+            }
+            finally
+            {
+                btnCheckUpdate.Enabled = true;
+            }
+        }
+
+        private void BtnOpenRepo_Click(object sender, EventArgs e)
+        {
+            try { Process.Start(Updater.RepoUrl); } catch { }
+        }
+
+        private async void BtnDownloadUpdate_Click(object sender, EventArgs e)
+        {
+            if (lastUpdate == null || string.IsNullOrEmpty(lastUpdate.DownloadUrl)) return;
+            btnDownloadUpdate.Enabled = false;
+            lblUpdInfo.Text = "正在下载 " + lastUpdate.LatestTag + " …";
+            try
+            {
+                string dir = Path.GetDirectoryName(Application.ExecutablePath);
+                string newFile = Path.Combine(dir, "HUICL启动器.new.exe");
+                string url = lastUpdate.DownloadUrl;
+                await Task.Run(() => Engine.DownloadToFileAsync(url, newFile, null, -1));
+                lblUpdInfo.Text = "下载完成，正在替换并重启…";
+                ApplyUpdate(newFile);
+            }
+            catch (Exception ex)
+            {
+                lblUpdInfo.Text = "下载失败：" + ex.Message;
+                btnDownloadUpdate.Enabled = true;
+            }
+        }
+
+        private void ApplyUpdate(string newFile)
+        {
+            try
+            {
+                string exe = Application.ExecutablePath;
+                string script = Path.Combine(Path.GetTempPath(), "huicl_update.cmd");
+                string content = "@echo off\r\n" +
+                    "ping 127.0.0.1 -n 3 > nul\r\n" +
+                    "move /y \"" + newFile + "\" \"" + exe + "\"\r\n" +
+                    "start \"\" \"" + exe + "\"\r\n" +
+                    "del \"%~f0\"\r\n";
+                File.WriteAllText(script, content, System.Text.Encoding.Default);
+                Process.Start(new ProcessStartInfo("cmd.exe", "/c \"" + script + "\"")
+                {
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    WorkingDirectory = Path.GetDirectoryName(exe)
+                });
+                Close();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, "自动更新失败：" + ex.Message, "提示", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private async void CheckUpdateSilentlyAsync()
+        {
+            try
+            {
+                UpdateInfo info = await Updater.CheckAsync();
+                if (info.HasUpdate)
+                {
+                    lastUpdate = info;
+                    if (lblTip != null) lblTip.Text = "发现新版本 " + info.LatestTag + "，去「更新」页看看。";
+                }
+            }
+            catch { }
         }
 
         private void ShowHardwareReport()
