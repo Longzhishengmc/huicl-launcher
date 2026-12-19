@@ -399,7 +399,7 @@ namespace MCLauncher
             AddPage(btnRecheck, pageSettings);
 
             AddPage(MakeLabel("关于", 234, 470, 120, 18, 8.5f, FontStyle.Regular, MutedColor), pageSettings);
-            AddPage(MakeLabel("HUICL启动器 v1.0  ·  作者：Longzhisheng", 234, 488, 450, 22, 9.5f, FontStyle.Regular, TextColor), pageSettings);
+            AddPage(MakeLabel("HUICL启动器 v1.1.0  ·  作者：Longzhisheng", 234, 488, 450, 22, 9.5f, FontStyle.Regular, TextColor), pageSettings);
             // ================= 日志页 =================
             AddPage(MakeLabel("日志", 232, 24, 400, 34, 15f, FontStyle.Bold, TextColor), pageLog);
             txtLogFilter = MakeTextBox(234, 64, 420);
