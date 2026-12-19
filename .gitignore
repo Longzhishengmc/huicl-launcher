@@ -1,0 +1,11 @@
+# 构建产物
+*.exe
+*.pdb
+*.dll
+bin/
+obj/
+
+# 临时文件
+*.tmp
+*.log
+*.user
