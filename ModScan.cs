@@ -135,8 +135,8 @@ namespace MCLauncher
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.CenterParent;
             ClientSize = new Size(S(700), S(520));
-            BackColor = Color.FromArgb(18, 20, 26);
-            ForeColor = Color.FromArgb(232, 235, 242);
+            BackColor = Color.FromArgb(247, 249, 252);
+            ForeColor = Color.FromArgb(27, 27, 31);
             Font = new Font("Microsoft YaHei UI", 9.5f);
             AutoScaleMode = AutoScaleMode.None;
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
@@ -146,7 +146,7 @@ namespace MCLauncher
                 Text = "扫描电脑里的 MOD",
                 AutoSize = false,
                 BackColor = Color.Transparent,
-                ForeColor = Color.FromArgb(240, 243, 248),
+                ForeColor = Color.FromArgb(17, 24, 39),
                 Font = new Font("Microsoft YaHei UI", 14f, FontStyle.Bold)
             };
             title.SetBounds(S(16), S(12), S(660), S(30));
@@ -157,7 +157,7 @@ namespace MCLauncher
                 Text = "在 桌面 / 下载 / 文档 里找 .jar，看里面有没有 mod 的标记（fabric.mod.json、mods.toml 等）。",
                 AutoSize = false,
                 BackColor = Color.Transparent,
-                ForeColor = Color.FromArgb(170, 178, 192),
+                ForeColor = Color.FromArgb(92, 99, 110),
                 Font = new Font("Microsoft YaHei UI", 8.5f)
             };
             info.SetBounds(S(16), S(46), S(668), S(20));
@@ -194,7 +194,7 @@ namespace MCLauncher
                 Text = "点「开始扫描」",
                 AutoSize = false,
                 BackColor = Color.Transparent,
-                ForeColor = Color.FromArgb(170, 178, 192),
+                ForeColor = Color.FromArgb(92, 99, 110),
                 Font = new Font("Microsoft YaHei UI", 9f)
             };
             lblStatus.SetBounds(S(16), S(442), S(668), S(22));

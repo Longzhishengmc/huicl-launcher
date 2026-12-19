@@ -9,9 +9,9 @@ namespace MCLauncher
 {
     internal sealed class DeviceCodeForm : Form
     {
-        private static readonly Color BgColor = Color.FromArgb(18, 20, 26);
-        private static readonly Color PanelColor = Color.FromArgb(27, 30, 38);
-        private static readonly Color TextColor = Color.FromArgb(232, 235, 242);
+        private static readonly Color BgColor = Color.FromArgb(247, 249, 252);
+        private static readonly Color PanelColor = Color.FromArgb(241, 243, 248);
+        private static readonly Color TextColor = Color.FromArgb(27, 27, 31);
         private static readonly Color MutedColor = Color.FromArgb(140, 148, 162);
         private static readonly Color AccentColor = Color.FromArgb(74, 222, 128);
 

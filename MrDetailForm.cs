@@ -31,8 +31,8 @@ namespace MCLauncher
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.CenterParent;
             ClientSize = new Size(S(640), S(500));
-            BackColor = Color.FromArgb(18, 20, 26);
-            ForeColor = Color.FromArgb(232, 235, 242);
+            BackColor = Color.FromArgb(247, 249, 252);
+            ForeColor = Color.FromArgb(27, 27, 31);
             Font = new Font("Microsoft YaHei UI", 9.5f);
             AutoScaleMode = AutoScaleMode.None;
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
@@ -45,7 +45,7 @@ namespace MCLauncher
                 Text = hasDict ? (p.Title + " · " + cnName) : p.Title,
                 AutoSize = false,
                 BackColor = Color.Transparent,
-                ForeColor = Color.FromArgb(240, 243, 248),
+                ForeColor = Color.FromArgb(17, 24, 39),
                 Font = new Font("Microsoft YaHei UI", 15f, FontStyle.Bold)
             };
             lblTitle.AutoEllipsis = true;
@@ -57,7 +57,7 @@ namespace MCLauncher
                 Text = TypeName(p.ProjectType) + "  ·  " + FmtCount(p.Downloads) + " 下载  ·  正在读取详细资料…",
                 AutoSize = false,
                 BackColor = Color.Transparent,
-                ForeColor = Color.FromArgb(170, 178, 192),
+                ForeColor = Color.FromArgb(92, 99, 110),
                 Font = new Font("Microsoft YaHei UI", 9f)
             };
             lblMeta.SetBounds(S(20), S(50), S(600), S(20));

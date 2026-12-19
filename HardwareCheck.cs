@@ -148,8 +148,8 @@ namespace MCLauncher
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.CenterParent;
             ClientSize = new Size(S(640), S(420));
-            BackColor = Color.FromArgb(18, 20, 26);
-            ForeColor = Color.FromArgb(232, 235, 242);
+            BackColor = Color.FromArgb(247, 249, 252);
+            ForeColor = Color.FromArgb(27, 27, 31);
             Font = new Font("Microsoft YaHei UI", 9.5f);
             AutoScaleMode = AutoScaleMode.None;
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
@@ -159,7 +159,7 @@ namespace MCLauncher
                 Text = "第一次启动：硬件检测",
                 AutoSize = false,
                 BackColor = Color.Transparent,
-                ForeColor = Color.FromArgb(240, 243, 248),
+                ForeColor = Color.FromArgb(17, 24, 39),
                 Font = new Font("Microsoft YaHei UI", 14f, FontStyle.Bold)
             };
             title.SetBounds(S(18), S(14), S(600), S(30));
@@ -170,7 +170,7 @@ namespace MCLauncher
                 Text = "系统：" + r.Os + "\r\n" + r.Cpu + "\r\n" + r.Gpu + "\r\n" + r.Memory + "\r\n" + r.Disk + "\r\n" + r.Java,
                 AutoSize = false,
                 BackColor = Color.Transparent,
-                ForeColor = Color.FromArgb(200, 206, 218),
+                ForeColor = Color.FromArgb(44, 47, 55),
                 Font = new Font("Microsoft YaHei UI", 10f)
             };
             body.SetBounds(S(18), S(58), S(604), S(230));
@@ -181,7 +181,7 @@ namespace MCLauncher
                 Text = r.Verdict,
                 AutoSize = false,
                 BackColor = Color.Transparent,
-                ForeColor = Color.FromArgb(120, 235, 165),
+                ForeColor = Color.FromArgb(0, 110, 60),
                 Font = new Font("Microsoft YaHei UI", 11.5f, FontStyle.Bold)
             };
             verdict.SetBounds(S(18), S(300), S(604), S(30));
@@ -192,7 +192,7 @@ namespace MCLauncher
                 Text = "以后想看的话，可以在设置里重新检测。",
                 AutoSize = false,
                 BackColor = Color.Transparent,
-                ForeColor = Color.FromArgb(150, 158, 172),
+                ForeColor = Color.FromArgb(110, 117, 128),
                 Font = new Font("Microsoft YaHei UI", 8.5f)
             };
             tip.SetBounds(S(18), S(338), S(604), S(20));

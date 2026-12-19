@@ -12,14 +12,14 @@ namespace MCLauncher
 {
     internal sealed class LauncherForm : Form
     {
-        private static readonly Color BgColor = Color.FromArgb(18, 20, 26);
-        private static readonly Color PanelColor = Color.FromArgb(27, 30, 38);
-        private static readonly Color PanelBorder = Color.FromArgb(42, 46, 58);
-        private static readonly Color TextColor = Color.FromArgb(232, 235, 242);
-        private static readonly Color MutedColor = Color.FromArgb(206, 212, 224);
-        private static readonly Color InputBack = Color.FromArgb(232, 237, 245);
-        private static readonly Color InputFore = Color.FromArgb(28, 34, 46);
-        private static readonly Color AccentColor = Color.FromArgb(74, 222, 128);
+        private static readonly Color BgColor = Color.FromArgb(247, 249, 252);
+        private static readonly Color PanelColor = Color.FromArgb(255, 255, 255);
+        private static readonly Color PanelBorder = Color.FromArgb(200, 205, 215);
+        private static readonly Color TextColor = Color.FromArgb(27, 27, 31);
+        private static readonly Color MutedColor = Color.FromArgb(92, 99, 110);
+        private static readonly Color InputBack = Color.FromArgb(236, 240, 247);
+        private static readonly Color InputFore = Color.FromArgb(27, 27, 31);
+        private static readonly Color AccentColor = Color.FromArgb(11, 87, 208);
 
         private static readonly string[] Tips = new string[]
         {
@@ -53,7 +53,7 @@ namespace MCLauncher
         private TextBox txtResW;
         private TextBox txtResH;
         private TextBox txtJvmArgs;
-        private CheckBox chkMirror;
+        private MaterialSwitch chkMirror;
         private bool mirror = false;
         private Label lblTip;
         private GlassButton btnRecheck;
@@ -88,8 +88,8 @@ namespace MCLauncher
         private readonly List<string> logLines = new List<string>();
         private TextBox txtJava;
         private ComboBox cboMemory;
-        private CheckBox chkSnapshots;
-        private CheckBox chkIsolate;
+        private MaterialSwitch chkSnapshots;
+        private MaterialSwitch chkIsolate;
         private bool isolated = false;
         private GlassButton btnLogin;
         private GlassButton btnLaunch;
@@ -283,13 +283,11 @@ namespace MCLauncher
             AddPage(MakeLabel("版本", 232, 24, 400, 34, 15f, FontStyle.Bold, TextColor), pageVersion);
             AddPage(MakeLabel("选一个版本，缺的文件会自动下载。", 234, 62, 640, 20, 9f, FontStyle.Regular, MutedColor), pageVersion);
 
-            chkSnapshots = new CheckBox
+            chkSnapshots = new MaterialSwitch
             {
                 Text = "显示快照版本",
-                AutoSize = false,
                 BackColor = Color.Transparent,
-                ForeColor = MutedColor,
-                FlatStyle = FlatStyle.Flat
+                ForeColor = MutedColor
             };
             chkSnapshots.SetBounds(S(234), S(92), S(160), S(22));
             chkSnapshots.CheckedChanged += OnSnapshotsChanged;
@@ -350,13 +348,11 @@ namespace MCLauncher
             AddPage(dirFull, pageSettings);
             lblDirFull = dirFull;
 
-            chkIsolate = new CheckBox
+            chkIsolate = new MaterialSwitch
             {
                 Text = "版本隔离（各版本存档 / mods 独立）",
-                AutoSize = false,
                 BackColor = Color.Transparent,
-                ForeColor = MutedColor,
-                FlatStyle = FlatStyle.Flat
+                ForeColor = MutedColor
             };
             chkIsolate.SetBounds(S(234), S(304), S(480), S(24));
             chkIsolate.CheckedChanged += delegate { isolated = chkIsolate.Checked; try { SaveSettings(); } catch { } };
@@ -366,13 +362,11 @@ namespace MCLauncher
             btnFolder.Click += BtnFolder_Click;
             AddPage(btnFolder, pageSettings);
 
-            chkMirror = new CheckBox
+            chkMirror = new MaterialSwitch
             {
                 Text = "使用 BMCLAPI 镜像（更快）",
-                AutoSize = false,
                 BackColor = Color.Transparent,
-                ForeColor = MutedColor,
-                FlatStyle = FlatStyle.Flat
+                ForeColor = MutedColor
             };
             chkMirror.SetBounds(S(234), S(334), S(600), S(24));
             chkMirror.CheckedChanged += delegate { mirror = chkMirror.Checked; Engine.UseMirror = mirror; try { SaveSettings(); } catch { } };
@@ -1727,29 +1721,52 @@ namespace MCLauncher
             Bitmap nb = new Bitmap(cw, ch);
             using (Graphics g = Graphics.FromImage(nb))
             {
+                // Material 3：浅色纯色底；有壁纸的话只用来取一点淡淡的底色
+                Color surface = Color.FromArgb(247, 249, 252);
+                Color rail = Color.FromArgb(236, 241, 249);
                 if (wallBmp != null)
                 {
-                    g.InterpolationMode = InterpolationMode.HighQualityBilinear;
-                    g.DrawImage(wallBmp, new Rectangle(0, 0, cw, ch));
+                    Color avg = AverageColor(wallBmp);
+                    surface = Mix(avg, Color.White, 0.9f);
+                    rail = Mix(avg, Color.White, 0.84f);
                 }
-                else
-                {
-                    using (SolidBrush b = new SolidBrush(BgColor)) g.FillRectangle(b, 0, 0, cw, ch);
-                }
-
-                using (SolidBrush dim = new SolidBrush(Color.FromArgb(90, 10, 12, 18)))
-                    g.FillRectangle(dim, 0, 0, cw, ch);
+                using (SolidBrush b = new SolidBrush(surface)) g.FillRectangle(b, 0, 0, cw, ch);
 
                 g.SmoothingMode = SmoothingMode.AntiAlias;
-                using (GraphicsPath frame = RoundRect(new RectangleF(S(8), S(6), cw - S(16), ch - S(12)), S(30)))
-                using (Pen pen = new Pen(Color.FromArgb(70, 255, 255, 255), Math.Max(1f, scale)))
-                    g.DrawPath(pen, frame);
-
-                DrawGlassPanel(g, new RectangleF(S(8), S(6), S(202), ch - S(12)), S(30));
+                using (GraphicsPath path = RoundRect(new RectangleF(S(8), S(6), S(202), ch - S(12)), S(28)))
+                using (SolidBrush rb = new SolidBrush(rail))
+                    g.FillPath(rb, path);
             }
             Bitmap old = bgCache;
             bgCache = nb;
             if (old != null) old.Dispose();
+        }
+
+        private static Color AverageColor(Bitmap bmp)
+        {
+            try
+            {
+                long r = 0, g = 0, b = 0; int n = 0;
+                int stepX = Math.Max(1, bmp.Width / 24), stepY = Math.Max(1, bmp.Height / 24);
+                for (int y = 0; y < bmp.Height; y += stepY)
+                    for (int x = 0; x < bmp.Width; x += stepX)
+                    {
+                        Color c = bmp.GetPixel(x, y);
+                        r += c.R; g += c.G; b += c.B; n++;
+                    }
+                if (n == 0) return Color.FromArgb(247, 249, 252);
+                return Color.FromArgb((int)(r / n), (int)(g / n), (int)(b / n));
+            }
+            catch { return Color.FromArgb(247, 249, 252); }
+        }
+
+        private static Color Mix(Color a, Color b, float t)
+        {
+            t = t < 0f ? 0f : (t > 1f ? 1f : t);
+            return Color.FromArgb(
+                (int)(a.R + (b.R - a.R) * t),
+                (int)(a.G + (b.G - a.G) * t),
+                (int)(a.B + (b.B - a.B) * t));
         }
 
         protected override void OnPaint(PaintEventArgs e)
