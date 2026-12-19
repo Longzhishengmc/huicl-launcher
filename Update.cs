@@ -67,9 +67,14 @@ namespace MCLauncher
                 string entry = FirstEntry(xml);
                 if (entry.Length > 0)
                 {
-                    string tag = Tag(entry, "title");
+                    string tag = TagFromLink(entry);
+                    if (tag.Length == 0) tag = Tag(entry, "title");
                     info.LatestTag = tag;
-                    info.Notes = Tag(entry, "content");
+                    string content = Tag(entry, "content");
+                    content = content.Replace("<br>", "\n").Replace("<br/>", "\n").Replace("<br />", "\n")
+                                     .Replace("</p>", "\n").Replace("</li>", "\n");
+                    content = System.Text.RegularExpressions.Regex.Replace(content, "<[^>]+>", "").Trim();
+                    info.Notes = content;
                     info.AssetName = AssetName;
                     info.DownloadUrl = "https://github.com/" + Repo + "/releases/download/" +
                                        Uri.EscapeDataString(tag) + "/" + AssetName;
@@ -113,6 +118,19 @@ namespace MCLauncher
             int j = xml.IndexOf("</entry>", i, StringComparison.Ordinal);
             if (j < 0) return "";
             return xml.Substring(i, j - i + 8);
+        }
+
+        private static string TagFromLink(string entry)
+        {
+            int i = entry.IndexOf("/releases/tag/", StringComparison.Ordinal);
+            if (i < 0) return "";
+            int start = i + "/releases/tag/".Length;
+            int end = entry.IndexOf('"', start);
+            if (end < 0) end = entry.IndexOf('<', start);
+            if (end < 0) end = entry.Length;
+            string tag = entry.Substring(start, end - start).Trim();
+            try { tag = Uri.UnescapeDataString(tag); } catch { }
+            return tag;
         }
 
         private static string Tag(string xml, string name)
