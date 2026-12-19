@@ -71,6 +71,7 @@ namespace MCLauncher
         private GlassButton btnOpenRepo;
         private GlassButton btnDownloadUpdate;
         private UpdateInfo lastUpdate;
+        private readonly List<ThemeChip> themeChips = new List<ThemeChip>();
         private string jvmArgsText = "";
         private string reswText = "";
         private string reshText = "";
@@ -361,6 +362,17 @@ namespace MCLauncher
             btnFolder = MakeButton("打开游戏目录", 734, 302, 148, 30);
             btnFolder.Click += BtnFolder_Click;
             AddPage(btnFolder, pageSettings);
+
+            AddPage(MakeLabel("主题色", 430, 252, 84, 20, 9f, FontStyle.Regular, MutedColor), pageSettings);
+            for (int i = 0; i < Theme.Names.Length; i++)
+            {
+                var chip = new ThemeChip { Index = i, Selected = (i == Theme.Index) };
+                chip.SetBounds(S(530 + 52 * i), S(248), S(28), S(28));
+                int idx = i;
+                chip.Click += delegate { SetTheme(idx); };
+                AddPage(chip, pageSettings);
+                themeChips.Add(chip);
+            }
 
             chkMirror = new MaterialSwitch
             {
@@ -1722,14 +1734,8 @@ namespace MCLauncher
             using (Graphics g = Graphics.FromImage(nb))
             {
                 // Material 3：浅色纯色底；有壁纸的话只用来取一点淡淡的底色
-                Color surface = Color.FromArgb(247, 249, 252);
-                Color rail = Color.FromArgb(236, 241, 249);
-                if (wallBmp != null)
-                {
-                    Color avg = AverageColor(wallBmp);
-                    surface = Mix(avg, Color.White, 0.9f);
-                    rail = Mix(avg, Color.White, 0.84f);
-                }
+                Color surface = Theme.Surface;
+                Color rail = Theme.Rail;
                 using (SolidBrush b = new SolidBrush(surface)) g.FillRectangle(b, 0, 0, cw, ch);
 
                 g.SmoothingMode = SmoothingMode.AntiAlias;
@@ -1829,6 +1835,7 @@ namespace MCLauncher
             txtResH.Text = reshText;
             chkMirror.Checked = mirror;
             Engine.UseMirror = mirror;
+            for (int i = 0; i < themeChips.Count; i++) { themeChips[i].Selected = (i == Theme.Index); themeChips[i].Invalidate(); }
         }
 
         // ---------- 更新（GitHub 渠道） ----------
@@ -1931,6 +1938,15 @@ namespace MCLauncher
                 using (var f = new HardwareCheckForm(r)) f.ShowDialog(this);
             }
             catch { }
+        }
+
+        private void SetTheme(int idx)
+        {
+            Theme.Index = idx;
+            for (int i = 0; i < themeChips.Count; i++) { themeChips[i].Selected = (i == idx); themeChips[i].Invalidate(); }
+            bgCache = null;
+            try { SaveSettings(); } catch { }
+            Invalidate(true);
         }
 
         private void LoadAccount()
@@ -2135,6 +2151,7 @@ namespace MCLauncher
                     else if (k == "resw") reswText = v;
                     else if (k == "resh") reshText = v;
                     else if (k == "mirror") mirror = (v == "1");
+                    else if (k == "theme") { int ti; if (int.TryParse(v, out ti) && ti >= 0 && ti < Theme.Names.Length) Theme.Index = ti; }
                     else if (k == "hwchecked") hwChecked = (v == "1");
                 }
             }
@@ -2164,6 +2181,7 @@ namespace MCLauncher
                 sb.AppendLine("resw=" + txtResW.Text.Trim());
                 sb.AppendLine("resh=" + txtResH.Text.Trim());
                 sb.AppendLine("mirror=" + (mirror ? "1" : "0"));
+                sb.AppendLine("theme=" + Theme.Index);
                 sb.AppendLine("hwchecked=" + (hwChecked ? "1" : "0"));
                 File.WriteAllText(SettingsPath, sb.ToString());
             }

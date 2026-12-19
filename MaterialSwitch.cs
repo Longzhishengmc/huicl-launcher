@@ -76,8 +76,8 @@ namespace MCLauncher
             RectangleF track = new RectangleF(0.5f, top, trackW, trackH);
 
             Color off = Color.FromArgb(210, 213, 222);
-            Color on = Color.FromArgb(11, 87, 208);
-            if (!Enabled) { off = Color.FromArgb(232, 234, 240); on = Color.FromArgb(180, 200, 235); }
+            Color on = Theme.Primary;
+            if (!Enabled) { off = Color.FromArgb(232, 234, 240); on = Theme.Mix(Theme.Primary, Color.White, 0.55f); }
             Color trackColor = Mix(off, on, anim);
 
             using (GraphicsPath path = Round(track, trackH / 2f))

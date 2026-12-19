@@ -23,13 +23,13 @@ namespace MCLauncher
         private static readonly List<GlassButton> animList = new List<GlassButton>();
 
         // 配色
-        private static readonly Color Primary = Color.FromArgb(11, 87, 208);
-        private static readonly Color OnPrimary = Color.White;
-        private static readonly Color SurfaceTint = Color.FromArgb(236, 240, 248);
-        private static readonly Color SurfaceTintHover = Color.FromArgb(236, 240, 248);
-        private static readonly Color SelectedBg = Color.FromArgb(203, 222, 252);
-        private static readonly Color OnSelected = Color.FromArgb(11, 87, 208);
-        private static readonly Color OnSurface = Color.FromArgb(32, 36, 44);
+        private static Color Primary { get { return Theme.Primary; } }
+        private static Color OnPrimary { get { return Theme.OnPrimary; } }
+        private static Color SurfaceTint { get { return Theme.ButtonTint; } }
+        private static Color SurfaceTintHover { get { return Theme.ButtonTint; } }
+        private static Color SelectedBg { get { return Theme.PrimaryContainer; } }
+        private static Color OnSelected { get { return Theme.Primary; } }
+        private static Color OnSurface { get { return Theme.OnSurface; } }
 
         public GlassButton()
         {
