@@ -76,6 +76,69 @@ namespace MCLauncher
             return list;
         }
 
+        // 按存档里发现的命名空间猜对应的 Modrinth 项目
+        public static async Task<MrProject> FindModByNamespaceAsync(string ns, string mcVersion)
+        {
+            if (string.IsNullOrEmpty(ns)) return null;
+            string k = ns.ToLowerInvariant();
+            string nk = Norm(k);
+            for (int pass = 0; pass < 2; pass++)
+            {
+                string ver = pass == 0 ? mcVersion : null;
+                try
+                {
+                    List<MrProject> hits = await SearchAsync(ns, "mod", null, ver, 20).ConfigureAwait(false);
+                    foreach (MrProject h in hits)
+                    {
+                        string slug = (h.Slug ?? "").ToLowerInvariant();
+                        string title = (h.Title ?? "").ToLowerInvariant();
+                        if (slug == k || Norm(slug) == nk || Norm(title) == nk) return h;
+                    }
+                }
+                catch { }
+            }
+
+            // 搜索里没找到同名的：直接按 slug 试（原样、以及各种加连字符的拆法）
+            MrProject bySlug = await GetModBySlugAsync(k).ConfigureAwait(false);
+            if (bySlug != null) return bySlug;
+            for (int i = 1; i < k.Length; i++)
+            {
+                string cand = k.Substring(0, i) + "-" + k.Substring(i);
+                bySlug = await GetModBySlugAsync(cand).ConfigureAwait(false);
+                if (bySlug != null) return bySlug;
+            }
+            return null;
+        }
+
+        static async Task<MrProject> GetModBySlugAsync(string slug)
+        {
+            try
+            {
+                string text = await Net.GetStringAsync("https://api.modrinth.com/v2/project/" + Uri.EscapeDataString(slug)).ConfigureAwait(false);
+                var d = Engine.D(Engine.ParseJson(text));
+                if (d == null) return null;
+                string pt = Engine.S(d, "project_type") ?? "";
+                if (!string.Equals(pt, "mod", StringComparison.OrdinalIgnoreCase)) return null;
+                return new MrProject
+                {
+                    Id = Engine.S(d, "id"),
+                    Slug = Engine.S(d, "slug") ?? slug,
+                    Title = Engine.S(d, "title") ?? "",
+                    Description = Engine.S(d, "description") ?? "",
+                    ProjectType = "mod",
+                    Downloads = Engine.L(d, "downloads")
+                };
+            }
+            catch { return null; }
+        }
+
+        static string Norm(string s)
+        {
+            var sb = new System.Text.StringBuilder();
+            foreach (char c in s) if (char.IsLetterOrDigit(c)) sb.Append(char.ToLowerInvariant(c));
+            return sb.ToString();
+        }
+
         public static async Task<MrFile> PickFileAsync(string projectId, string projectType, string mcVersion)
         {
             string url = Base + "/project/" + projectId + "/version?game_versions=" +
