@@ -814,7 +814,7 @@ namespace MCLauncher
                 { "version_type", Engine.S(version, "type") ?? "release" },
                 { "natives_directory", nativesDir },
                 { "launcher_name", "MCL" },
-                { "launcher_version", "1.2.0" },
+                { "launcher_version", "1.2.1" },
                 { "classpath", string.Join(";", classpath) },
                 { "classpath_separator", ";" },
                 { "library_directory", librariesDir },

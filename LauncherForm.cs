@@ -83,6 +83,7 @@ namespace MCLauncher
         private GlassButton btnSavesDelete;
         private GlassButton btnSavesRefresh;
         private GlassButton btnSavesImport;
+        private GlassButton btnSavesScan;
         private Label lblSavesInfo;
         private readonly List<string> saveDirs = new List<string>();
         private readonly List<Control> pageSaves = new List<Control>();
@@ -412,7 +413,7 @@ namespace MCLauncher
             AddPage(btnRecheck, pageSettings);
 
             AddPage(MakeLabel("关于", 234, 470, 120, 18, 8.5f, FontStyle.Regular, MutedColor), pageSettings);
-            AddPage(MakeLabel("HUICL启动器 v1.2.0  ·  作者：Longzhisheng", 234, 488, 450, 22, 9.5f, FontStyle.Regular, TextColor), pageSettings);
+            AddPage(MakeLabel("HUICL启动器 v1.2.1  ·  作者：Longzhisheng", 234, 488, 450, 22, 9.5f, FontStyle.Regular, TextColor), pageSettings);
             // ================= 日志页 =================
             AddPage(MakeLabel("日志", 232, 24, 400, 34, 15f, FontStyle.Bold, TextColor), pageLog);
             txtLogFilter = MakeTextBox(234, 64, 420);
@@ -561,19 +562,22 @@ namespace MCLauncher
             AddPage(MakeLabel("存档", 232, 24, 400, 34, 15f, FontStyle.Bold, TextColor), pageSaves);
             AddPage(MakeLabel("当前版本的 saves 文件夹（版本隔离开启时是版本自己的）。", 234, 62, 646, 20, 9f, FontStyle.Regular, MutedColor), pageSaves);
 
-            btnSavesOpen = MakeButton("打开文件夹", 234, 96, 150, 34);
+            btnSavesOpen = MakeButton("打开文件夹", 234, 96, 110, 34);
             btnSavesOpen.Click += BtnSavesOpen_Click;
             AddPage(btnSavesOpen, pageSaves);
-            btnSavesBackup = MakeButton("备份所选", 392, 96, 120, 34);
+            btnSavesBackup = MakeButton("备份所选", 352, 96, 100, 34);
             btnSavesBackup.Click += BtnSavesBackup_Click;
             AddPage(btnSavesBackup, pageSaves);
-            btnSavesDelete = MakeButton("删除所选", 520, 96, 120, 34);
+            btnSavesDelete = MakeButton("删除所选", 460, 96, 100, 34);
             btnSavesDelete.Click += BtnSavesDelete_Click;
             AddPage(btnSavesDelete, pageSaves);
-            btnSavesImport = MakeButton("导入存档…", 648, 96, 130, 34);
+            btnSavesImport = MakeButton("导入存档…", 568, 96, 110, 34);
             btnSavesImport.Click += BtnSavesImport_Click;
             AddPage(btnSavesImport, pageSaves);
-            btnSavesRefresh = MakeButton("刷新", 796, 96, 82, 34);
+            btnSavesScan = MakeButton("扫描电脑", 686, 96, 110, 34);
+            btnSavesScan.Click += BtnSavesScan_Click;
+            AddPage(btnSavesScan, pageSaves);
+            btnSavesRefresh = MakeButton("刷新", 804, 96, 70, 34);
             btnSavesRefresh.Click += BtnSavesRefresh_Click;
             AddPage(btnSavesRefresh, pageSaves);
 
@@ -801,10 +805,7 @@ namespace MCLauncher
 
             string savesDir = Path.Combine(EffectiveGameDir(), "saves");
             string newDir;
-            try
-            {
-                newDir = await Task.Run(() => SaveImporter.Import(src, savesDir));
-            }
+            try { newDir = await Task.Run(() => SaveImporter.Import(src, savesDir)); }
             catch (Exception ex)
             {
                 MessageBox.Show(this, "导入失败：" + ex.Message, "提示", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -812,25 +813,75 @@ namespace MCLauncher
             }
             AddLog("已导入存档：" + newDir);
             RefreshSavesList();
-            int idx = -1;
-            for (int i = 0; i < saveDirs.Count; i++)
-                if (string.Equals(saveDirs[i], newDir, StringComparison.OrdinalIgnoreCase)) { idx = i; break; }
-            if (idx >= 0) lstSaves.SelectedIndex = idx;
+            SelectSaveInList(newDir);
             lblSavesInfo.Text = "已导入：" + Path.GetFileName(newDir) + "，正在检查有没有模组…";
+            await CheckModsForSavesAsync(new List<string> { newDir });
+        }
 
-            List<string> nsList;
-            try { nsList = await Task.Run(() => SaveImporter.DetectModNamespaces(newDir)); }
-            catch { nsList = new List<string>(); }
+        private void SelectSaveInList(string dir)
+        {
+            for (int i = 0; i < saveDirs.Count; i++)
+                if (string.Equals(saveDirs[i], dir, StringComparison.OrdinalIgnoreCase)) { lstSaves.SelectedIndex = i; return; }
+        }
 
-            if (nsList.Count == 0)
+        private async void BtnSavesScan_Click(object sender, EventArgs e)
+        {
+            List<string> picks;
+            using (var f = new SaveScanForm())
             {
-                lblSavesInfo.Text = "已导入存档：" + Path.GetFileName(newDir) + "（没发现模组痕迹）";
+                if (f.ShowDialog(this) != DialogResult.OK) return;
+                picks = f.SelectedSaves;
+            }
+            if (picks == null || picks.Count == 0) return;
+
+            string savesDir = Path.Combine(EffectiveGameDir(), "saves");
+            var imported = new List<string>();
+            int failed = 0;
+            foreach (string s in picks)
+            {
+                try
+                {
+                    string sp = s;
+                    imported.Add(await Task.Run(() => SaveImporter.Import(sp, savesDir)));
+                }
+                catch { failed++; }
+            }
+            RefreshSavesList();
+            if (imported.Count > 0) SelectSaveInList(imported[imported.Count - 1]);
+            AddLog("扫描电脑并导入存档：" + imported.Count + " 个" + (failed > 0 ? "，失败 " + failed + " 个" : ""));
+            if (imported.Count == 0)
+            {
+                MessageBox.Show(this, "这些存档都没能导入。", "提示", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            lblSavesInfo.Text = "已导入 " + imported.Count + " 个存档，正在检查有没有模组…";
+            await CheckModsForSavesAsync(imported);
+        }
+
+        private async Task CheckModsForSavesAsync(List<string> worldDirs)
+        {
+            var nsAll = new List<string>();
+            foreach (string d in worldDirs)
+            {
+                List<string> ns;
+                try { ns = await Task.Run(() => SaveImporter.DetectModNamespaces(d)); }
+                catch { ns = new List<string>(); }
+                foreach (string n in ns)
+                {
+                    bool dup = false;
+                    foreach (string x in nsAll) if (string.Equals(x, n, StringComparison.OrdinalIgnoreCase)) dup = true;
+                    if (!dup) nsAll.Add(n);
+                }
+            }
+            if (nsAll.Count == 0)
+            {
+                lblSavesInfo.Text = "存档已导入，没发现模组痕迹。";
                 return;
             }
 
             string baseVer = GetBaseMcVersion();
             var found = new List<MrProject>();
-            foreach (string ns in nsList)
+            foreach (string ns in nsAll)
             {
                 MrProject hit = null;
                 try { hit = await Modrinth.FindModByNamespaceAsync(ns, baseVer ?? ""); } catch { }
@@ -842,13 +893,13 @@ namespace MCLauncher
 
             if (found.Count == 0)
             {
-                lblSavesInfo.Text = "已导入存档：发现这些模组命名空间，但没在 Modrinth 上认出来：" + string.Join("、", nsList.ToArray());
+                lblSavesInfo.Text = "发现这些模组命名空间，但没在 Modrinth 上认出来：" + string.Join("、", nsAll.ToArray());
                 return;
             }
 
             var sb = new System.Text.StringBuilder();
             sb.AppendLine("这个存档可能用到了下面这些模组：");
-            foreach (MrProject p in found) sb.AppendLine("  · " + p.Title + "（" + p.Slug + "）");
+            foreach (MrProject pr in found) sb.AppendLine("  · " + pr.Title + "（" + pr.Slug + "）");
             sb.AppendLine();
             sb.AppendLine("要现在自动安装这些模组吗？");
             sb.AppendLine("（装到当前版本的 mods 文件夹，会自动补依赖）");
@@ -857,15 +908,15 @@ namespace MCLauncher
 
             lblSavesInfo.Text = "正在安装 " + found.Count + " 个模组…";
             int ok = 0;
-            foreach (MrProject p in found)
+            foreach (MrProject pr in found)
             {
                 try
                 {
-                    string pid = p.Id;
+                    string pid = pr.Id;
                     await Task.Run(() => Modrinth.InstallAsync(pid, "mod", baseVer, EffectiveGameDir(), AddLog));
                     ok++;
                 }
-                catch (Exception ex) { AddLog("安装失败：" + p.Title + " — " + ex.Message); }
+                catch (Exception ex) { AddLog("安装失败：" + pr.Title + " — " + ex.Message); }
             }
             lblSavesInfo.Text = "已安装 " + ok + " 个模组（检测到 " + found.Count + " 个）";
             MessageBox.Show(this, "已安装 " + ok + " 个模组。", "完成", MessageBoxButtons.OK, MessageBoxIcon.Information);

@@ -19,7 +19,7 @@ namespace MCLauncher
     {
         public const string Repo = "Longzhishengmc/huicl-launcher";
         public const string RepoUrl = "https://github.com/Longzhishengmc/huicl-launcher";
-        public const string CurrentVersion = "1.2.0";
+        public const string CurrentVersion = "1.2.1";
         public const string ReleasesApi = "https://api.github.com/repos/Longzhishengmc/huicl-launcher/releases/latest";
         public const string CommitsApi = "https://api.github.com/repos/Longzhishengmc/huicl-launcher/commits/main";
         public const string ReleasesAtom = "https://github.com/Longzhishengmc/huicl-launcher/releases.atom";
