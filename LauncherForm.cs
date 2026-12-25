@@ -428,7 +428,7 @@ namespace MCLauncher
             AddPage(btnRecheck, pageSettings);
 
             AddPage(MakeLabel("关于", 234, 470, 120, 18, 8.5f, FontStyle.Regular, MutedColor), pageSettings);
-            AddPage(MakeLabel("HUICL启动器 v1.3.0  ·  作者：Longzhisheng", 234, 488, 450, 22, 9.5f, FontStyle.Regular, TextColor), pageSettings);
+            AddPage(MakeLabel("HUICL启动器 v1.3.1  ·  作者：Longzhisheng", 234, 488, 450, 22, 9.5f, FontStyle.Regular, TextColor), pageSettings);
             // ================= 日志页 =================
             AddPage(MakeLabel("日志", 232, 24, 400, 34, 15f, FontStyle.Bold, TextColor), pageLog);
             txtLogFilter = MakeTextBox(234, 64, 420);
@@ -1699,6 +1699,7 @@ namespace MCLauncher
         protected override void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
+            StartCleanupOldExe();
             try { Opacity = 0; } catch { }
             LoadSettings();
             FillMemoryCombo();
@@ -2161,22 +2162,49 @@ namespace MCLauncher
             }
         }
 
+        private void StartCleanupOldExe()
+        {
+            // 旧版 exe 被改名成 .old 后还占着句柄，等它退出再删；每秒试一次，最多 15 次。
+            string stale = Application.ExecutablePath + ".old";
+            if (!File.Exists(stale)) return;
+            int tries = 0;
+            System.Windows.Forms.Timer t = new System.Windows.Forms.Timer();
+            t.Interval = 1000;
+            t.Tick += delegate
+            {
+                tries++;
+                try
+                {
+                    if (File.Exists(stale)) File.Delete(stale);
+                }
+                catch { }
+                if (!File.Exists(stale) || tries >= 15) t.Stop();
+            };
+            t.Start();
+        }
+
         private void ApplyUpdate(string newFile)
         {
+            // 不用 cmd 脚本：360 会把「临时目录里冒出来的 cmd 去替换 exe」当成可疑行为。
+            // 改成自己在进程里完成：旧 exe 改名 → 新 exe 就位 → 启动新 exe → 退出。
+            string exe = Application.ExecutablePath;
+            string old = exe + ".old";
             try
             {
-                string exe = Application.ExecutablePath;
-                string script = Path.Combine(Path.GetTempPath(), "huicl_update.cmd");
-                string content = "@echo off\r\n" +
-                    "ping 127.0.0.1 -n 3 > nul\r\n" +
-                    "move /y \"" + newFile + "\" \"" + exe + "\"\r\n" +
-                    "start \"\" \"" + exe + "\"\r\n" +
-                    "del \"%~f0\"\r\n";
-                File.WriteAllText(script, content, System.Text.Encoding.Default);
-                Process.Start(new ProcessStartInfo("cmd.exe", "/c \"" + script + "\"")
+                try { if (File.Exists(old)) File.Delete(old); } catch { }
+                File.Move(exe, old);
+                try
                 {
-                    UseShellExecute = false,
-                    CreateNoWindow = true,
+                    File.Move(newFile, exe);
+                }
+                catch
+                {
+                    try { if (!File.Exists(exe)) File.Move(old, exe); } catch { }
+                    throw;
+                }
+                Process.Start(new ProcessStartInfo(exe)
+                {
+                    UseShellExecute = true,
                     WorkingDirectory = Path.GetDirectoryName(exe)
                 });
                 Close();
