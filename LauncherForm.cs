@@ -65,6 +65,17 @@ namespace MCLauncher
         private bool hwChecked = false;
         private GlassButton btnNavUpdate;
         private readonly List<Control> pageUpdate = new List<Control>();
+        private GlassButton btnNavMsg;
+        private readonly List<Control> pageMsg = new List<Control>();
+        private TextBox txtMsg;
+        private ListBox lstMsgs;
+        private GlassButton btnMsgSend;
+        private GlassButton btnMsgRefresh;
+        private GlassButton btnMsgOpen;
+        private Label lblMsgInfo;
+        private bool msgLoaded = false;
+        private bool msgLoading = false;
+        private List<BoardMessage> boardMsgs = new List<BoardMessage>();
         private Label lblUpdCur;
         private Label lblUpdInfo;
         private GlassButton btnCheckUpdate;
@@ -252,33 +263,37 @@ namespace MCLauncher
             btnLaunch.Click += BtnLaunch_Click;
             Controls.Add(btnLaunch);
 
-            btnNavVersion = MakeButton("版本", 24, 282, 162, 32);
+            btnNavVersion = MakeButton("版本", 24, 278, 162, 30);
             btnNavVersion.Click += delegate { ShowPage(0); };
             Controls.Add(btnNavVersion);
-            btnNavSettings = MakeButton("设置", 24, 318, 162, 32);
+            btnNavSettings = MakeButton("设置", 24, 312, 162, 30);
             btnNavSettings.Click += delegate { ShowPage(1); };
             Controls.Add(btnNavSettings);
-            btnNavLog = MakeButton("日志", 24, 354, 162, 32);
+            btnNavLog = MakeButton("日志", 24, 346, 162, 30);
             btnNavLog.Click += delegate { ShowPage(2); };
             Controls.Add(btnNavLog);
 
-            btnNavSkin = MakeButton("皮肤", 24, 390, 162, 32);
+            btnNavSkin = MakeButton("皮肤", 24, 380, 162, 30);
             btnNavSkin.Click += delegate { ShowPage(3); };
             Controls.Add(btnNavSkin);
 
-            btnNavMod = MakeButton("MOD", 24, 426, 162, 32);
+            btnNavMod = MakeButton("MOD", 24, 414, 162, 30);
             btnNavMod.Click += delegate { ShowPage(4); };
             Controls.Add(btnNavMod);
 
-            btnNavSaves = MakeButton("存档", 24, 462, 162, 32);
+            btnNavSaves = MakeButton("存档", 24, 448, 162, 30);
             btnNavSaves.Click += delegate { ShowPage(6); };
             Controls.Add(btnNavSaves);
 
-            btnNavUpdate = MakeButton("更新", 24, 498, 162, 32);
+            btnNavUpdate = MakeButton("更新", 24, 482, 162, 30);
             btnNavUpdate.Click += delegate { ShowPage(7); };
             Controls.Add(btnNavUpdate);
 
-            lblDir = MakeLabel("", 24, 544, 162, 40, 8.5f, FontStyle.Regular, MutedColor);
+            btnNavMsg = MakeButton("留言", 24, 516, 162, 30);
+            btnNavMsg.Click += delegate { ShowPage(8); };
+            Controls.Add(btnNavMsg);
+
+            lblDir = MakeLabel("", 24, 552, 162, 40, 8.5f, FontStyle.Regular, MutedColor);
             lblDir.AutoEllipsis = true;
             Controls.Add(lblDir);
 
@@ -413,7 +428,7 @@ namespace MCLauncher
             AddPage(btnRecheck, pageSettings);
 
             AddPage(MakeLabel("关于", 234, 470, 120, 18, 8.5f, FontStyle.Regular, MutedColor), pageSettings);
-            AddPage(MakeLabel("HUICL启动器 v1.2.1  ·  作者：Longzhisheng", 234, 488, 450, 22, 9.5f, FontStyle.Regular, TextColor), pageSettings);
+            AddPage(MakeLabel("HUICL启动器 v1.3.0  ·  作者：Longzhisheng", 234, 488, 450, 22, 9.5f, FontStyle.Regular, TextColor), pageSettings);
             // ================= 日志页 =================
             AddPage(MakeLabel("日志", 232, 24, 400, 34, 15f, FontStyle.Bold, TextColor), pageLog);
             txtLogFilter = MakeTextBox(234, 64, 420);
@@ -617,6 +632,52 @@ namespace MCLauncher
             btnDownloadUpdate.Enabled = false;
             btnDownloadUpdate.Click += BtnDownloadUpdate_Click;
             AddPage(btnDownloadUpdate, pageUpdate);
+
+            // ================= 留言板 =================
+            AddPage(MakeLabel("留言板", 232, 24, 400, 34, 15f, FontStyle.Bold, TextColor), pageMsg);
+            AddPage(MakeLabel("留言写在 GitHub 的 Issues 里，作者能看到；也可以看到别人的留言。", 234, 62, 646, 20, 9f, FontStyle.Regular, MutedColor), pageMsg);
+            AddPage(MakeLabel("留言内容", 234, 92, 400, 20, 9f, FontStyle.Regular, MutedColor), pageMsg);
+            txtMsg = new TextBox
+            {
+                BackColor = InputBack,
+                ForeColor = InputFore,
+                BorderStyle = BorderStyle.FixedSingle,
+                Font = new Font("Microsoft YaHei UI", 9.5f),
+                Multiline = true,
+                ScrollBars = ScrollBars.Vertical,
+                AcceptsReturn = true
+            };
+            txtMsg.SetBounds(S(234), S(114), S(644), S(106));
+            AddPage(txtMsg, pageMsg);
+
+            btnMsgSend = MakeButton("发布留言", 234, 230, 130, 34);
+            btnMsgSend.Accent = true;
+            btnMsgSend.Click += BtnMsgSend_Click;
+            AddPage(btnMsgSend, pageMsg);
+            btnMsgRefresh = MakeButton("刷新留言", 374, 230, 120, 34);
+            btnMsgRefresh.Click += BtnMsgRefresh_Click;
+            AddPage(btnMsgRefresh, pageMsg);
+            btnMsgOpen = MakeButton("在浏览器打开留言板", 504, 230, 190, 34);
+            btnMsgOpen.Click += BtnMsgOpen_Click;
+            AddPage(btnMsgOpen, pageMsg);
+
+            AddPage(MakeLabel("最近留言（双击一条在浏览器里打开）", 234, 274, 646, 20, 9f, FontStyle.Regular, MutedColor), pageMsg);
+            lstMsgs = new ListBox
+            {
+                BackColor = InputBack,
+                ForeColor = InputFore,
+                BorderStyle = BorderStyle.FixedSingle,
+                Font = new Font("Microsoft YaHei UI", 10f),
+                IntegralHeight = false
+            };
+            lstMsgs.SetBounds(S(234), S(298), S(644), S(172));
+            lstMsgs.DoubleClick += LstMsgs_DoubleClick;
+            AddPage(lstMsgs, pageMsg);
+
+            lblMsgInfo = MakeLabel("点「刷新留言」读取留言，双击一条在浏览器里打开。", 234, 476, 646, 24, 9f, FontStyle.Regular, MutedColor);
+            lblMsgInfo.AutoEllipsis = true;
+            AddPage(lblMsgInfo, pageMsg);
+
             // ================= 底部进度（所有页共用） =================
             bar = new ProgressBar();
             bar.SetBounds(S(232), S(512), S(648), S(12));
@@ -643,6 +704,7 @@ namespace MCLauncher
             foreach (Control c in pageMod) c.Visible = (page == 4);
             foreach (Control c in pageSaves) c.Visible = (page == 6);
             foreach (Control c in pageUpdate) c.Visible = (page == 7);
+            foreach (Control c in pageMsg) c.Visible = (page == 8);
             if (page != 4)
             {
                 // 离开 MOD 页时，把两个子页面的控件也藏起来（它们不在 pageMod 里）
@@ -657,6 +719,7 @@ namespace MCLauncher
             btnNavMod.Selected = (page == 4);
             btnNavSaves.Selected = (page == 6);
             btnNavUpdate.Selected = (page == 7);
+            btnNavMsg.Selected = (page == 8);
             btnNavVersion.Invalidate();
             btnNavSettings.Invalidate();
             btnNavLog.Invalidate();
@@ -664,6 +727,7 @@ namespace MCLauncher
             btnNavMod.Invalidate();
             btnNavSaves.Invalidate();
             btnNavUpdate.Invalidate();
+            btnNavMsg.Invalidate();
 
             Invalidate(true);
 
@@ -674,6 +738,7 @@ namespace MCLauncher
             }
             if (page == 4) ShowModTab(modTab);
             if (page == 6) RefreshSavesList();
+            if (page == 8 && !msgLoaded) { msgLoaded = true; LoadMsgsAsync(); }
             BeginSlide(page);
         }
 
@@ -690,6 +755,7 @@ namespace MCLauncher
                 case 4: list = pageMod; break;
                 case 6: list = pageSaves; break;
                 case 7: list = pageUpdate; break;
+                case 8: list = pageMsg; break;
             }
             if (list == null) { slideControls = null; return; }
             var all = new List<Control>(list);
@@ -2004,6 +2070,74 @@ namespace MCLauncher
         private void BtnOpenRepo_Click(object sender, EventArgs e)
         {
             try { Process.Start(Updater.RepoUrl); } catch { }
+        }
+
+        // ---------- 留言板 ----------
+        private async void BtnMsgRefresh_Click(object sender, EventArgs e)
+        {
+            await LoadMsgsAsync();
+        }
+
+        private void BtnMsgOpen_Click(object sender, EventArgs e)
+        {
+            try { Process.Start(MessageBoard.IssuesUrl); } catch { }
+        }
+
+        private void BtnMsgSend_Click(object sender, EventArgs e)
+        {
+            string text = (txtMsg.Text ?? "").Trim();
+            if (text.Length == 0)
+            {
+                MessageBox.Show(this, "先写点留言内容。", "留言板", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            string nick = (txtName.Text ?? "").Trim();
+            string url = MessageBoard.NewIssueUrl(nick, text);
+            try { Process.Start(url); }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, "打不开浏览器：" + ex.Message, "留言板", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            lblMsgInfo.Text = "已在浏览器打开 GitHub 留言页——在页面上点「提交」后，回来按「刷新留言」。";
+        }
+
+        private async Task LoadMsgsAsync()
+        {
+            if (msgLoading) return;
+            msgLoading = true;
+            btnMsgRefresh.Enabled = false;
+            lblMsgInfo.Text = "正在读取留言…";
+            try
+            {
+                List<BoardMessage> list = await MessageBoard.FetchAsync();
+                boardMsgs = list;
+                lstMsgs.BeginUpdate();
+                lstMsgs.Items.Clear();
+                foreach (BoardMessage m in list)
+                    lstMsgs.Items.Add((m.State == "closed" ? "○ " : "● ") + m.Title + "  ·  " + (string.IsNullOrEmpty(m.Author) ? "匿名" : m.Author) + "  ·  " + m.Created);
+                lstMsgs.EndUpdate();
+                lblMsgInfo.Text = list.Count == 0
+                    ? "还没有留言，来写第一条吧。"
+                    : "共 " + list.Count + " 条留言 · 双击一条在浏览器里打开";
+            }
+            catch (Exception ex)
+            {
+                lblMsgInfo.Text = "读取留言失败：" + ex.Message;
+            }
+            finally
+            {
+                btnMsgRefresh.Enabled = true;
+                msgLoading = false;
+            }
+        }
+
+        private void LstMsgs_DoubleClick(object sender, EventArgs e)
+        {
+            int i = lstMsgs.SelectedIndex;
+            if (i < 0 || boardMsgs == null || i >= boardMsgs.Count) return;
+            string url = boardMsgs[i].Url;
+            if (!string.IsNullOrEmpty(url)) { try { Process.Start(url); } catch { } }
         }
 
         private async void BtnDownloadUpdate_Click(object sender, EventArgs e)

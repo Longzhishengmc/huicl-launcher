@@ -30,7 +30,8 @@
   /r:System.Web.Extensions.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll `
   /r:System.Management.dll `
   Program.cs Engine.cs LauncherForm.cs Net.cs Auth.cs DeviceCodeForm.cs GlassButton.cs Skin.cs `
-  SkinPreview.cs Fabric.cs Modrinth.cs CnDict.cs MrDetailForm.cs Forge.cs Modpack.cs ModScan.cs HardwareCheck.cs
+  SkinPreview.cs Fabric.cs Modrinth.cs CnDict.cs MrDetailForm.cs Forge.cs Modpack.cs ModScan.cs HardwareCheck.cs `
+  SaveImport.cs SaveScan.cs Update.cs MaterialSwitch.cs Theme.cs MessageBoard.cs
 ```
 
 ## 文件
@@ -49,6 +50,18 @@
 | `Skin.cs` / `SkinPreview.cs` | 皮肤与预览 |
 | `GlassButton.cs` | 毛玻璃按钮（带渐变动画） |
 | `MrDetailForm.cs` | MOD 详情窗口 |
+| `MessageBoard.cs` | 留言板（GitHub Issues） |
+| `Update.cs` | 检查更新 / 自动替换 |
+| `SaveImport.cs` / `SaveScan.cs` | 存档导入与扫描 |
+| `Theme.cs` / `MaterialSwitch.cs` | 主题色与开关控件 |
+
+## 版本号规则
+
+版本号是 `主.次.修订` 三段：
+
+- **大更新**：加第一位，后两位归零（如 1.3.0 → 2.0.0）
+- **新功能**：加第二位，修订位归零（如 1.3.0 → 1.4.0）
+- **修 bug**：只加第三位（如 1.3.0 → 1.3.1）
 
 ## 许可证
 
