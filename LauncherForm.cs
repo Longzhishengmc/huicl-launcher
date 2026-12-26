@@ -456,7 +456,7 @@ namespace MCLauncher
             AddPage(btnRecheck, pageSettings);
 
             AddPage(MakeLabel("关于", 234, 470, 120, 18, 8.5f, FontStyle.Regular, MutedColor), pageSettings);
-            AddPage(MakeLabel("HUICL启动器 v1.4.0  ·  作者：Longzhisheng", 234, 488, 450, 22, 9.5f, FontStyle.Regular, TextColor), pageSettings);
+            AddPage(MakeLabel("HUICL启动器 v1.5.0  ·  作者：Longzhisheng", 234, 488, 450, 22, 9.5f, FontStyle.Regular, TextColor), pageSettings);
             // ================= 日志页 =================
             AddPage(MakeLabel("日志", 232, 24, 400, 34, 15f, FontStyle.Bold, TextColor), pageLog);
             txtLogFilter = MakeTextBox(234, 64, 420);
@@ -770,7 +770,7 @@ namespace MCLauncher
             if (page == 4) ShowModTab(modTab);
             if (page == 6) RefreshSavesList();
             if (page == 8 && !msgLoaded) { msgLoaded = true; LoadMsgsAsync(); }
-            if (page == 9) UpdateHomeUi();
+            if (page == 9) { homeGreet = null; UpdateHomeUi(); }
             BeginSlide(page);
         }
 
@@ -2639,6 +2639,14 @@ namespace MCLauncher
 
         // ---------- 主页 ----------
 
+        private static readonly string[] HomeGreets = {
+            "欢迎回来", "又见面了", "回来啦", "今天想玩点什么", "准备好开始了吗",
+            "你好呀", "很高兴见到你", "一起来玩吧", "欢迎进入方块世界", "准备好挖矿了吗",
+            "今天也要加油", "欢迎冒险者", "想好去哪里冒险了吗", "方块世界在等你"
+        };
+        private readonly Random homeRnd = new Random();
+        private string homeGreet;
+
         private void UpdateHomeUi()
         {
             if (homeLaunch == null || lblHomeHello == null) return;
@@ -2648,7 +2656,8 @@ namespace MCLauncher
 
             string nick = account != null ? account.Name : (txtName == null ? "" : txtName.Text.Trim());
             if (string.IsNullOrEmpty(nick)) nick = "Steve";
-            lblHomeHello.Text = "欢迎回来，" + nick;
+            if (homeGreet == null) homeGreet = HomeGreets[homeRnd.Next(HomeGreets.Length)];
+            lblHomeHello.Text = homeGreet + "，" + nick;
 
             if (string.IsNullOrEmpty(vid))
             {
