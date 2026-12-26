@@ -223,16 +223,35 @@ namespace MCLauncher
 
         private Control AddPage(Control c, List<Control> page)
         {
-            Controls.Add(c);
-            page.Add(c);
+            Control p = WrapField(c);
+            Controls.Add(p);
+            page.Add(p);
             return c;
         }
 
         private T AddSub<T>(T c, List<Control> group) where T : Control
         {
-            Controls.Add(c);
-            group.Add(c);
+            Control p = WrapField(c);
+            Controls.Add(p);
+            group.Add(p);
             return c;
+        }
+
+        // 把 TextBox / ComboBox / ListBox 包进圆角外壳（只包一次）
+        private Control WrapField(Control c)
+        {
+            if (c.Parent != null) return c;
+            bool isList = c is ListBox;
+            if (!(c is TextBox) && !(c is ComboBox) && !isList) return c;
+            int px = S(isList ? 5 : 4), pt = S(isList ? 5 : 2), pb = S(isList ? 5 : 4);
+            var fb = new FieldBox();
+            fb.Radius = S(isList ? 10 : 6);
+            fb.SetBounds(c.Left - px, c.Top - pt, c.Width + px * 2, c.Height + pt + pb);
+            if (c is TextBox) ((TextBox)c).BorderStyle = BorderStyle.None;
+            else if (isList) ((ListBox)c).BorderStyle = BorderStyle.None;
+            fb.Controls.Add(c);
+            c.Location = new Point(px, pt);
+            return fb;
         }
 
         private void BuildUi()
@@ -256,7 +275,7 @@ namespace MCLauncher
 
             Controls.Add(MakeLabel("玩家名", 24, 92, 170, 20, 9f, FontStyle.Regular, MutedColor));
             txtName = MakeTextBox(24, 112, 162);
-            Controls.Add(txtName);
+            Controls.Add(WrapField(txtName));
 
             btnLogin = MakeButton("微软登录", 24, 146, 162, 30);
             btnLogin.Click += BtnLogin_Click;
@@ -347,7 +366,7 @@ namespace MCLauncher
             btnRefresh.Click += BtnRefresh_Click;
             AddPage(btnRefresh, pageVersion);
 
-            lstVersions = new ListBox
+            lstVersions = new NiceListBox
             {
                 BackColor = InputBack,
                 ForeColor = InputFore,
@@ -456,7 +475,7 @@ namespace MCLauncher
             AddPage(btnRecheck, pageSettings);
 
             AddPage(MakeLabel("关于", 234, 470, 120, 18, 8.5f, FontStyle.Regular, MutedColor), pageSettings);
-            AddPage(MakeLabel("HUICL启动器 v1.5.0  ·  作者：Longzhisheng", 234, 488, 450, 22, 9.5f, FontStyle.Regular, TextColor), pageSettings);
+            AddPage(MakeLabel("HUICL启动器 v1.6.0  ·  作者：Longzhisheng", 234, 488, 450, 22, 9.5f, FontStyle.Regular, TextColor), pageSettings);
             // ================= 日志页 =================
             AddPage(MakeLabel("日志", 232, 24, 400, 34, 15f, FontStyle.Bold, TextColor), pageLog);
             txtLogFilter = MakeTextBox(234, 64, 420);
@@ -553,7 +572,7 @@ namespace MCLauncher
             AddSub(btnModDelete = MakeButton("删除所选", 796, 150, 82, 34), subInstalled);
             btnModDelete.Click += BtnModDelete_Click;
 
-            lstMods = new ListBox
+            lstMods = new NiceListBox
             {
                 BackColor = InputBack,
                 ForeColor = InputFore,
@@ -583,7 +602,7 @@ namespace MCLauncher
             AddSub(btnMrSearch = MakeButton("搜索", 662, 144, 110, 30), subOnline);
             btnMrSearch.Click += BtnMrSearch_Click;
 
-            lstMr = new ListBox
+            lstMr = new NiceListBox
             {
                 BackColor = InputBack,
                 ForeColor = InputFore,
@@ -624,7 +643,7 @@ namespace MCLauncher
             btnSavesRefresh.Click += BtnSavesRefresh_Click;
             AddPage(btnSavesRefresh, pageSaves);
 
-            lstSaves = new ListBox
+            lstSaves = new NiceListBox
             {
                 BackColor = InputBack,
                 ForeColor = InputFore,
@@ -690,7 +709,7 @@ namespace MCLauncher
             AddPage(btnMsgOpen, pageMsg);
 
             AddPage(MakeLabel("最近留言（双击一条在浏览器里打开）", 234, 274, 646, 20, 9f, FontStyle.Regular, MutedColor), pageMsg);
-            lstMsgs = new ListBox
+            lstMsgs = new NiceListBox
             {
                 BackColor = InputBack,
                 ForeColor = InputFore,

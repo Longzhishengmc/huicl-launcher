@@ -98,25 +98,34 @@ namespace MCLauncher
             float radius = r.Height / 2f;   // 胶囊形状
 
             Color bg, fg;
+            bool edge = false;
             if (Accent)
             {
-                bg = Enabled ? Primary : Color.FromArgb(190, 205, 228);
-                fg = Enabled ? OnPrimary : Color.FromArgb(245, 248, 252);
+                bg = Enabled ? Color.FromArgb(226, Primary) : Color.FromArgb(150, 190, 210, 230);
+                fg = Enabled ? OnPrimary : Color.FromArgb(240, 245, 250);
             }
             else if (Selected)
             {
-                bg = SelectedBg;
+                bg = Color.FromArgb(172, SelectedBg);
                 fg = OnSelected;
             }
             else
             {
-                bg = Enabled ? SurfaceTintHover : Color.FromArgb(238, 241, 247);
+                bg = Enabled ? Color.FromArgb(120, 255, 255, 255) : Color.FromArgb(70, 255, 255, 255);
                 fg = Enabled ? OnSurface : Color.FromArgb(150, 155, 165);
+                edge = true;
             }
 
             using (GraphicsPath path = Rounded(r, radius))
-            using (SolidBrush b = new SolidBrush(bg))
-                g.FillPath(b, path);
+            {
+                using (SolidBrush b = new SolidBrush(bg))
+                    g.FillPath(b, path);
+                if (edge)
+                {
+                    using (Pen pe = new Pen(Color.FromArgb(52, 27, 27, 31), Math.Max(1f, RadiusScale)))
+                        g.DrawPath(pe, path);
+                }
+            }
 
             // 状态层（悬停 / 按下 的淡淡遮罩）
             if (Enabled && (hoverAnim > 0.01f || pressAnim > 0.01f))
@@ -209,8 +218,8 @@ namespace MCLauncher
 
             RectangleF r = new RectangleF(0.5f, 0.5f, Width - 1f, Height - 1f);
             float radius = r.Height * 0.24f;
-            Color bg = Enabled ? Theme.Primary : Color.FromArgb(190, 205, 228);
-            Color fg = Enabled ? Theme.OnPrimary : Color.FromArgb(245, 248, 252);
+            Color bg = Enabled ? Color.FromArgb(228, Theme.Primary) : Color.FromArgb(150, 190, 210, 230);
+            Color fg = Enabled ? Theme.OnPrimary : Color.FromArgb(240, 245, 250);
             int mw = MenuWidth;
 
             using (GraphicsPath path = Rounded(r, radius))
@@ -269,6 +278,95 @@ namespace MCLauncher
             path.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
             path.CloseFigure();
             return path;
+        }
+    }
+
+    // 圆角输入框外壳：半透明浅底 + 细描边，里面包无边框的 TextBox / ComboBox / ListBox
+    internal sealed class FieldBox : Control
+    {
+        public int Radius = 12;
+        public Color Fill = Color.FromArgb(232, 236, 240, 247);
+        public Color Edge = Color.FromArgb(52, 27, 27, 31);
+
+        public FieldBox()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
+                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            SetStyle(ControlStyles.SupportsTransparentBackColor, true);
+            BackColor = Color.Transparent;
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            RectangleF r = new RectangleF(0.5f, 0.5f, Width - 1f, Height - 1f);
+            float rad = Math.Min(Radius, r.Height / 2f);
+            using (GraphicsPath path = Rounded(r, rad))
+            {
+                using (SolidBrush b = new SolidBrush(Fill)) g.FillPath(b, path);
+                using (Pen p = new Pen(Edge, 1f)) g.DrawPath(p, path);
+            }
+        }
+
+        internal static GraphicsPath Rounded(RectangleF r, float radius)
+        {
+            GraphicsPath path = new GraphicsPath();
+            float d = radius * 2f;
+            if (d > r.Width) d = r.Width;
+            if (d > r.Height) d = r.Height;
+            path.AddArc(r.X, r.Y, d, d, 180, 90);
+            path.AddArc(r.Right - d, r.Y, d, d, 270, 90);
+            path.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
+            path.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
+            path.CloseFigure();
+            return path;
+        }
+    }
+
+    // 圆角高亮的列表框（OwnerDraw，选中项画成胶囊）
+    internal sealed class NiceListBox : ListBox
+    {
+        public NiceListBox()
+        {
+            DrawMode = DrawMode.OwnerDrawFixed;
+            IntegralHeight = false;
+            BorderStyle = BorderStyle.None;
+        }
+
+        private void SyncItemHeight()
+        {
+            int ih = Math.Max(18, (int)(Font.Height * 1.4f));
+            if (ItemHeight != ih) ItemHeight = ih;
+        }
+
+        protected override void OnFontChanged(EventArgs e) { base.OnFontChanged(e); SyncItemHeight(); }
+        protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); SyncItemHeight(); }
+
+        protected override void OnDrawItem(DrawItemEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            if (e.Index < 0)
+            {
+                using (SolidBrush bg = new SolidBrush(BackColor)) g.FillRectangle(bg, e.Bounds);
+                return;
+            }
+            bool sel = (e.State & DrawItemState.Selected) != 0;
+            Rectangle r = e.Bounds;
+            if (sel && r.Width > 8 && r.Height > 6)
+            {
+                RectangleF pill = new RectangleF(r.X + 2, r.Y + 1, r.Width - 5, r.Height - 3);
+                using (GraphicsPath path = FieldBox.Rounded(pill, pill.Height / 2f))
+                using (SolidBrush b = new SolidBrush(Theme.PrimaryContainer))
+                    g.FillPath(b, path);
+            }
+            string text = GetItemText(Items[e.Index]);
+            Color fg = sel ? Theme.Primary : Theme.OnSurface;
+            int pad = (int)(r.Height * 0.3f);
+            Rectangle tr = new Rectangle(r.X + pad, r.Y, r.Width - pad * 2, r.Height);
+            TextRenderer.DrawText(g, text, Font, tr, fg,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
         }
     }
 }
