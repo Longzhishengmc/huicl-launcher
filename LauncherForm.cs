@@ -428,7 +428,7 @@ namespace MCLauncher
             AddPage(btnRecheck, pageSettings);
 
             AddPage(MakeLabel("关于", 234, 470, 120, 18, 8.5f, FontStyle.Regular, MutedColor), pageSettings);
-            AddPage(MakeLabel("HUICL启动器 v1.3.1  ·  作者：Longzhisheng", 234, 488, 450, 22, 9.5f, FontStyle.Regular, TextColor), pageSettings);
+            AddPage(MakeLabel("HUICL启动器 v1.3.2  ·  作者：Longzhisheng", 234, 488, 450, 22, 9.5f, FontStyle.Regular, TextColor), pageSettings);
             // ================= 日志页 =================
             AddPage(MakeLabel("日志", 232, 24, 400, 34, 15f, FontStyle.Bold, TextColor), pageLog);
             txtLogFilter = MakeTextBox(234, 64, 420);
@@ -1811,6 +1811,7 @@ namespace MCLauncher
                 if (wallBlur != null) wallBlur.Dispose();
                 wallBmp = fitted;
                 wallBlur = blur;
+                if (bgCache != null) { bgCache.Dispose(); bgCache = null; }
             }
             catch { }
         }
@@ -1938,14 +1939,24 @@ namespace MCLauncher
             Bitmap nb = new Bitmap(cw, ch);
             using (Graphics g = Graphics.FromImage(nb))
             {
-                // Material 3：浅色纯色底；有壁纸的话只用来取一点淡淡的底色
+                // Material 3 浅色界面 + 壁纸：壁纸上盖一层浅色蒙层，保留可读性
                 Color surface = Theme.Surface;
                 Color rail = Theme.Rail;
-                using (SolidBrush b = new SolidBrush(surface)) g.FillRectangle(b, 0, 0, cw, ch);
+                if (wallBmp != null)
+                {
+                    g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                    g.DrawImage(wallBmp, new Rectangle(0, 0, cw, ch));
+                    using (SolidBrush veil = new SolidBrush(Color.FromArgb(158, surface)))
+                        g.FillRectangle(veil, 0, 0, cw, ch);
+                }
+                else
+                {
+                    using (SolidBrush b = new SolidBrush(surface)) g.FillRectangle(b, 0, 0, cw, ch);
+                }
 
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 using (GraphicsPath path = RoundRect(new RectangleF(S(8), S(6), S(202), ch - S(12)), S(28)))
-                using (SolidBrush rb = new SolidBrush(rail))
+                using (SolidBrush rb = new SolidBrush(Color.FromArgb(230, rail)))
                     g.FillPath(rb, path);
             }
             Bitmap old = bgCache;
