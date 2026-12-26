@@ -33,7 +33,7 @@
   /r:System.Management.dll `
   Program.cs Engine.cs LauncherForm.cs Net.cs Auth.cs DeviceCodeForm.cs GlassButton.cs Skin.cs `
   SkinPreview.cs Fabric.cs Modrinth.cs CnDict.cs MrDetailForm.cs Forge.cs Modpack.cs ModScan.cs HardwareCheck.cs `
-  SaveImport.cs SaveScan.cs Update.cs MaterialSwitch.cs Theme.cs MessageBoard.cs
+  SaveImport.cs SaveScan.cs Update.cs MaterialSwitch.cs Theme.cs MessageBoard.cs InstancePicker.cs
 ```
 
 ## 文件
@@ -53,6 +53,7 @@
 | `GlassButton.cs` | 毛玻璃按钮（带渐变动画） |
 | `MrDetailForm.cs` | MOD 详情窗口 |
 | `MessageBoard.cs` | 留言板（GitHub Issues） |
+| `InstancePicker.cs` | 主页的实例切换弹层（圆角列表） |
 | `Update.cs` | 检查更新 / 自动替换 |
 | `SaveImport.cs` / `SaveScan.cs` | 存档导入与扫描 |
 | `Theme.cs` / `MaterialSwitch.cs` | 主题色与开关控件 |

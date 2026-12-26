@@ -63,16 +63,16 @@ namespace MCLauncher
         private List<Control> slideControls;
         private int slideOffset = 0;
         private bool hwChecked = false;
-        private GlassButton btnNavUpdate;
+        private GlassButton btnTabUpdate;
         private readonly List<Control> pageUpdate = new List<Control>();
-        private GlassButton btnNavMsg;
+        private GlassButton btnTabMsg;
         private readonly List<Control> pageMsg = new List<Control>();
         private GlassButton btnNavHome;
         private readonly List<Control> pageHome = new List<Control>();
         private HomeLaunchButton homeLaunch;
         private Label lblHomeHello;
         private Label lblHomeSub;
-        private ContextMenuStrip homeMenu;
+        private InstancePickerForm homePicker;
         private TextBox txtMsg;
         private ListBox lstMsgs;
         private GlassButton btnMsgSend;
@@ -119,7 +119,9 @@ namespace MCLauncher
         private GlassButton btnFolder;
         private GlassButton btnNavVersion;
         private GlassButton btnNavSettings;
-        private GlassButton btnNavLog;
+        private GlassButton btnTabGeneral;
+        private readonly List<Control> settingsTabs = new List<Control>();
+        private GlassButton btnTabLog;
         private GlassButton btnNavSkin;
         private GlassButton btnNavMod;
         private ListBox lstMods;
@@ -295,32 +297,44 @@ namespace MCLauncher
             btnNavVersion = MakeButton("版本", 24, 300, 162, 28);
             btnNavVersion.Click += delegate { ShowPage(0); };
             Controls.Add(btnNavVersion);
-            btnNavSettings = MakeButton("设置", 24, 330, 162, 28);
-            btnNavSettings.Click += delegate { ShowPage(1); };
-            Controls.Add(btnNavSettings);
-            btnNavLog = MakeButton("日志", 24, 360, 162, 28);
-            btnNavLog.Click += delegate { ShowPage(2); };
-            Controls.Add(btnNavLog);
 
-            btnNavSkin = MakeButton("皮肤", 24, 390, 162, 28);
+            btnNavSkin = MakeButton("皮肤", 24, 330, 162, 28);
             btnNavSkin.Click += delegate { ShowPage(3); };
             Controls.Add(btnNavSkin);
 
-            btnNavMod = MakeButton("MOD", 24, 420, 162, 28);
+            btnNavMod = MakeButton("MOD", 24, 360, 162, 28);
             btnNavMod.Click += delegate { ShowPage(4); };
             Controls.Add(btnNavMod);
 
-            btnNavSaves = MakeButton("存档", 24, 450, 162, 28);
+            btnNavSaves = MakeButton("存档", 24, 390, 162, 28);
             btnNavSaves.Click += delegate { ShowPage(6); };
             Controls.Add(btnNavSaves);
 
-            btnNavUpdate = MakeButton("更新", 24, 480, 162, 28);
-            btnNavUpdate.Click += delegate { ShowPage(7); };
-            Controls.Add(btnNavUpdate);
+            btnNavSettings = MakeButton("设置", 24, 502, 162, 28);
+            btnNavSettings.Click += delegate { ShowPage(1); };
+            Controls.Add(btnNavSettings);
 
-            btnNavMsg = MakeButton("留言", 24, 510, 162, 28);
-            btnNavMsg.Click += delegate { ShowPage(8); };
-            Controls.Add(btnNavMsg);
+            // 设置页的子标签：常规 / 日志 / 更新 / 留言
+            btnTabGeneral = MakeButton("常规", 564, 20, 76, 28);
+            btnTabGeneral.Click += delegate { ShowPage(1); };
+            Controls.Add(btnTabGeneral);
+            btnTabGeneral.BringToFront();
+            settingsTabs.Add(btnTabGeneral);
+            btnTabLog = MakeButton("日志", 644, 20, 76, 28);
+            btnTabLog.Click += delegate { ShowPage(2); };
+            Controls.Add(btnTabLog);
+            btnTabLog.BringToFront();
+            settingsTabs.Add(btnTabLog);
+            btnTabUpdate = MakeButton("更新", 724, 20, 76, 28);
+            btnTabUpdate.Click += delegate { ShowPage(7); };
+            Controls.Add(btnTabUpdate);
+            btnTabUpdate.BringToFront();
+            settingsTabs.Add(btnTabUpdate);
+            btnTabMsg = MakeButton("留言", 804, 20, 76, 28);
+            btnTabMsg.Click += delegate { ShowPage(8); };
+            Controls.Add(btnTabMsg);
+            btnTabMsg.BringToFront();
+            settingsTabs.Add(btnTabMsg);
 
             lblDir = MakeLabel("", 24, 546, 162, 40, 8.5f, FontStyle.Regular, MutedColor);
             lblDir.AutoEllipsis = true;
@@ -341,8 +355,6 @@ namespace MCLauncher
             homeLaunch.MenuClicked += ShowHomeInstanceMenu;
             AddPage(homeLaunch, pageHome);
 
-            homeMenu = new ContextMenuStrip { Font = new Font("Microsoft YaHei UI", 9.5f) };
-            homeMenu.Closed += delegate { if (homeLaunch != null) { homeLaunch.MenuOpen = false; homeLaunch.Invalidate(); } };
 
             // ================= 版本页 =================
             AddPage(MakeLabel("版本", 232, 24, 400, 34, 15f, FontStyle.Bold, TextColor), pageVersion);
@@ -382,7 +394,7 @@ namespace MCLauncher
             AddPage(lblVerInfo, pageVersion);
 
             // ================= 设置页 =================
-            AddPage(MakeLabel("设置", 232, 24, 400, 34, 15f, FontStyle.Bold, TextColor), pageSettings);
+            AddPage(MakeLabel("设置", 232, 24, 300, 34, 15f, FontStyle.Bold, TextColor), pageSettings);
 
             AddPage(MakeLabel("Java 路径（留空自动检测）", 234, 78, 640, 20, 9f, FontStyle.Regular, MutedColor), pageSettings);
             txtJava = MakeTextBox(234, 100, 486);
@@ -475,9 +487,9 @@ namespace MCLauncher
             AddPage(btnRecheck, pageSettings);
 
             AddPage(MakeLabel("关于", 234, 470, 120, 18, 8.5f, FontStyle.Regular, MutedColor), pageSettings);
-            AddPage(MakeLabel("HUICL启动器 v1.6.0  ·  作者：Longzhisheng", 234, 488, 450, 22, 9.5f, FontStyle.Regular, TextColor), pageSettings);
+            AddPage(MakeLabel("HUICL启动器 v1.7.0  ·  作者：Longzhisheng", 234, 488, 450, 22, 9.5f, FontStyle.Regular, TextColor), pageSettings);
             // ================= 日志页 =================
-            AddPage(MakeLabel("日志", 232, 24, 400, 34, 15f, FontStyle.Bold, TextColor), pageLog);
+            AddPage(MakeLabel("日志", 232, 24, 300, 34, 15f, FontStyle.Bold, TextColor), pageLog);
             txtLogFilter = MakeTextBox(234, 64, 420);
             txtLogFilter.TextChanged += delegate { RebuildLogView(); };
             AddPage(txtLogFilter, pageLog);
@@ -658,7 +670,7 @@ namespace MCLauncher
             lblSavesInfo.AutoEllipsis = true;
             AddPage(lblSavesInfo, pageSaves);
             // ================= 更新页（更新渠道：GitHub） =================
-            AddPage(MakeLabel("更新", 232, 24, 400, 34, 15f, FontStyle.Bold, TextColor), pageUpdate);
+            AddPage(MakeLabel("更新", 232, 24, 300, 34, 15f, FontStyle.Bold, TextColor), pageUpdate);
             AddPage(MakeLabel("更新渠道：GitHub（Longzhishengmc/huicl-launcher）", 234, 62, 646, 20, 9f, FontStyle.Regular, MutedColor), pageUpdate);
             lblUpdCur = MakeLabel("当前版本：v" + Updater.CurrentVersion, 234, 92, 400, 22, 9.5f, FontStyle.Regular, TextColor);
             AddPage(lblUpdCur, pageUpdate);
@@ -681,7 +693,7 @@ namespace MCLauncher
             AddPage(btnDownloadUpdate, pageUpdate);
 
             // ================= 留言板 =================
-            AddPage(MakeLabel("留言板", 232, 24, 400, 34, 15f, FontStyle.Bold, TextColor), pageMsg);
+            AddPage(MakeLabel("留言板", 232, 24, 300, 34, 15f, FontStyle.Bold, TextColor), pageMsg);
             AddPage(MakeLabel("留言写在 GitHub 的 Issues 里，作者能看到；也可以看到别人的留言。", 234, 62, 646, 20, 9f, FontStyle.Regular, MutedColor), pageMsg);
             AddPage(MakeLabel("留言内容", 234, 92, 400, 20, 9f, FontStyle.Regular, MutedColor), pageMsg);
             txtMsg = new TextBox
@@ -753,6 +765,8 @@ namespace MCLauncher
             foreach (Control c in pageSaves) c.Visible = (page == 6);
             foreach (Control c in pageUpdate) c.Visible = (page == 7);
             foreach (Control c in pageMsg) c.Visible = (page == 8);
+            bool inSettings = (page == 1 || page == 2 || page == 7 || page == 8);
+            foreach (Control c in settingsTabs) c.Visible = inSettings;
             if (page != 4)
             {
                 // 离开 MOD 页时，把两个子页面的控件也藏起来（它们不在 pageMod 里）
@@ -762,22 +776,24 @@ namespace MCLauncher
 
             btnNavHome.Selected = (page == 9);
             btnNavVersion.Selected = (page == 0);
-            btnNavSettings.Selected = (page == 1);
-            btnNavLog.Selected = (page == 2);
+            btnNavSettings.Selected = inSettings;
+            btnTabGeneral.Selected = (page == 1);
+            btnTabLog.Selected = (page == 2);
+            btnTabUpdate.Selected = (page == 7);
+            btnTabMsg.Selected = (page == 8);
             btnNavSkin.Selected = (page == 3);
             btnNavMod.Selected = (page == 4);
             btnNavSaves.Selected = (page == 6);
-            btnNavUpdate.Selected = (page == 7);
-            btnNavMsg.Selected = (page == 8);
             btnNavHome.Invalidate();
             btnNavVersion.Invalidate();
             btnNavSettings.Invalidate();
-            btnNavLog.Invalidate();
+            btnTabGeneral.Invalidate();
+            btnTabLog.Invalidate();
+            btnTabUpdate.Invalidate();
+            btnTabMsg.Invalidate();
             btnNavSkin.Invalidate();
             btnNavMod.Invalidate();
             btnNavSaves.Invalidate();
-            btnNavUpdate.Invalidate();
-            btnNavMsg.Invalidate();
 
             Invalidate(true);
 
@@ -2712,47 +2728,72 @@ namespace MCLauncher
 
         private void ShowHomeInstanceMenu(object sender, EventArgs e)
         {
-            if (homeMenu == null) return;
-            homeMenu.Items.Clear();
-            int sel = lstVersions.SelectedIndex;
+            if (homePicker != null && !homePicker.IsDisposed)
+            {
+                homePicker.Close();
+                return;
+            }
             int n = shownVersions.Count;
+            if (n == 0)
+            {
+                ShowPage(0);
+                return;
+            }
+            int sel = lstVersions.SelectedIndex;
             int max = 14;
+            var labels = new List<string>();
+            var indices = new List<int>();
             int start = 0;
             if (n > max)
             {
                 if (sel < 0) sel = 0;
                 start = Math.Max(0, Math.Min(sel - max / 2, n - max));
             }
-            int end = Math.Min(n, start + max);
             if (start > 0)
             {
-                var top = new ToolStripMenuItem("更多旧版本…（去「版本」页）");
-                top.Click += delegate { homeMenu.Close(); ShowPage(0); };
-                homeMenu.Items.Add(top);
+                labels.Add("更多旧版本…（去「版本」页）");
+                indices.Add(-1);
             }
-            for (int i = start; i < end; i++)
+            for (int i = start; i < Math.Min(n, start + max); i++)
             {
-                int idx = i;
-                var mi = new ToolStripMenuItem(shownVersions[i].Id) { Checked = (i == lstVersions.SelectedIndex) };
-                mi.Click += delegate { lstVersions.SelectedIndex = idx; };
-                homeMenu.Items.Add(mi);
+                labels.Add(shownVersions[i].Id);
+                indices.Add(i);
             }
-            if (end < n)
+            if (start + max < n)
             {
-                var more = new ToolStripMenuItem("更多版本…（去「版本」页）");
-                more.Click += delegate { homeMenu.Close(); ShowPage(0); };
-                homeMenu.Items.Add(more);
+                labels.Add("更多版本…（去「版本」页）");
+                indices.Add(-1);
             }
-            if (n == 0)
-                homeMenu.Items.Add(new ToolStripMenuItem("（还没有版本，去「版本」页刷新）") { Enabled = false });
+            int cur = -1;
+            for (int k = 0; k < indices.Count; k++)
+                if (indices[k] == sel) cur = k;
+
+            homePicker = new InstancePickerForm(labels.ToArray(), cur);
+            homePicker.Done += delegate
+            {
+                InstancePickerForm pk = homePicker;
+                homePicker = null;
+                homeLaunch.MenuOpen = false;
+                homeLaunch.Invalidate();
+                if (pk == null) return;
+                int ri = pk.ResultIndex;
+                if (ri == -1) { ShowPage(0); return; }
+                if (ri >= 0 && ri < indices.Count)
+                    lstVersions.SelectedIndex = indices[ri];
+            };
             homeLaunch.MenuOpen = true;
             homeLaunch.Invalidate();
-            var sz = homeMenu.PreferredSize;
-            int px = Math.Max(0, homeLaunch.Width - sz.Width);
-            int py = -sz.Height - 6;
-            homeMenu.Show(homeLaunch, new Point(px, py));
+            Point p = homeLaunch.PointToScreen(new Point(0, 0));
+            int x = p.X + homeLaunch.Width - homePicker.Width;
+            int y = p.Y - homePicker.Height - 6;
+            Screen scn = Screen.FromControl(homeLaunch);
+            if (y < scn.WorkingArea.Top) y = p.Y + homeLaunch.Height + 6;
+            if (x < scn.WorkingArea.Left) x = scn.WorkingArea.Left;
+            if (x + homePicker.Width > scn.WorkingArea.Right) x = scn.WorkingArea.Right - homePicker.Width;
+            homePicker.Location = new Point(x, y);
+            homePicker.Show();
+            homePicker.Activate();
         }
-
         private void OnSnapshotsChanged(object sender, EventArgs e)
         {
             if (!versionsLoaded) return;
